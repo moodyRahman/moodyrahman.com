@@ -99,6 +99,7 @@ let done = [];
 const orig = colors.length;
 const element = document.getElementById("lucky");
 const lucky = (e) => {
+    e.preventDefault();
 
     if (done.length === orig) {
         colors = [...done];
