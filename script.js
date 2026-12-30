@@ -1,3 +1,5 @@
+import { generate, distance } from "./palette.js";
+
 let colors = [
     {
         "bg-color": "#07093c",
@@ -95,29 +97,40 @@ let colors = [
 
 ];
 
-let done = [];
-const orig = colors.length;
 const element = document.getElementById("lucky");
-const lucky = (e) => {
-    e.preventDefault();
+// curated palettes left to show before they start over
+let unseen = [];
+// the last few backgrounds, so a new palette doesn't look like one you just saw
+let recent = [];
+let clicks = 0;
 
-    if (done.length === orig) {
-        colors = [...done];
-        done.length = 0;
-    }
-
-
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    colors.splice(colors.indexOf(color), 1);
-    done.push(color);
-
+const apply = (color) => {
     for (const key in color) {
         document.documentElement.style.setProperty(`--${key}`, color[key]);
     }
-
+    recent = [color["bg-color"], ...recent].slice(0, 5);
     element.querySelector("span").innerHTML = `im feelin' <i>${color.name}</i>`;
 };
 
+const curated = () => {
+    if (unseen.length === 0) unseen = [...colors];
+    return unseen.splice(Math.floor(Math.random() * unseen.length), 1)[0];
+};
+
+const fresh = () => {
+    let color;
+    for (let tries = 0; tries < 20; tries++) {
+        color = generate(crypto.getRandomValues(new Uint32Array(1))[0]);
+        if (recent.every(bg => distance(bg, color["bg-color"]) > 0.15)) break;
+    }
+    return color;
+};
+
+const lucky = (e) => {
+    e.preventDefault();
+    // every fourth click is a hand picked one
+    apply(++clicks % 4 === 0 ? curated() : fresh());
+};
 
 element.addEventListener("click", lucky);
 
